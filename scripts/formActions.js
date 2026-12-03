@@ -45,6 +45,8 @@ window.onload = function() {
         select.addEventListener("blur", noResaltar);
     }
     llenarNacionalidad();
+    // form[0].onsubmit = enviar;
+    form[0].onsubmit = enviar2;
 }
 
 
@@ -71,4 +73,67 @@ function resaltarDesresaltar(evento) {
     if (evento.target.labels && evento.target.labels[0]) {
         evento.target.labels[0].classList.toggle("selected");
     }
+}
+
+// Esto ya es de fetch
+
+function obtenerGenero(){
+    /*
+    const gSelected = document.querySelectorAll("input[name=interest]:checked");
+
+    for(let g of gSelected){
+
+        gactivos.push(g.value);
+
+    }
+    */
+    const genero = document.getElementsByName("interest");
+    const gactivos = [];
+    for(let g of genero){
+        if(g.checked){
+            gactivos.push(g.value);
+        }
+    }
+
+    if(gactivos.length === 0){
+        gactivos.push("male");
+        gactivos.push("female");
+    }
+
+    const index = gactivos.length > 1 ? Math.floor(Math.random() * 2) : 0;
+    return gactivos[index];
+}
+
+function enviar(evento){
+    evento.preventDefault();1
+    const nacionalidad = document.getElementById("nationality");
+    const genero = obtenerGenero();
+    window.location.href = `its-a-match.html?nac=${nacionalidad.value}&genero=${genero}`;
+}
+
+function enviar2(evento){
+    evento.preventDefault();
+
+    const nac = document.getElementById("nationality");
+    const genero = obtenerGenero();
+
+    const request = new Request(
+        `https://randomuser.me/api/?nat=${nac}&gender=${genero}`,
+        {
+            method: 'get',
+            headers: new Headers({
+                "Content-Type": "application/json"
+            })
+        }
+    );
+
+    fetch(request).then(function(response){
+        return response.json();
+    }).then(function(data){
+        localStorage.setItem("matchInfo", JSON.stringify(data.results[0]));
+        window.location.href = "its-a-|match.html";
+    }).catch(function(error){
+        console.log(error);
+        alert("Hubo un error encontrando a tu otra mitad :(");
+    })
 }
